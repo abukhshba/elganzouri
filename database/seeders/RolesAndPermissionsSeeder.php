@@ -99,7 +99,7 @@ class RolesAndPermissionsSeeder extends Seeder
         );
 
         // Create Default Admin User
-        $adminUser = User::firstOrCreate(
+        $adminUser2 = User::firstOrCreate(
             ['email' => 'amany@gmail.com'],
             [
                 'name' => 'ERP Super Admin',
@@ -108,5 +108,6 @@ class RolesAndPermissionsSeeder extends Seeder
         );
 
         $adminUser->assignRole($adminRole);
+        $adminUser2->assignRole($adminRole);
     }
 }
