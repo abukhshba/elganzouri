@@ -98,6 +98,15 @@ class RolesAndPermissionsSeeder extends Seeder
             ]
         );
 
+        // Create Default Admin User
+        $adminUser = User::firstOrCreate(
+            ['email' => 'amany@gmail.com'],
+            [
+                'name' => 'ERP Super Admin',
+                'password' => bcrypt('123123123'),
+            ]
+        );
+
         $adminUser->assignRole($adminRole);
     }
 }
