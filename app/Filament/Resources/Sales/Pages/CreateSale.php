@@ -21,7 +21,9 @@ class CreateSale extends CreateRecord
 
         // Auto-assign status, dates and owner
         $data['status'] = SaleStatus::DRAFT->value;
-        $data['issue_date'] = now();
+        // Historical (old paper) invoices keep their original date; new sales are dated today
+        $data['is_historical'] = ! empty($data['is_historical']) && config('erp.historical_invoices');
+        $data['issue_date'] = $data['is_historical'] && ! empty($data['issue_date']) ? $data['issue_date'] : now();
         $data['user_id'] = auth()->id() ?? 1;
 
         if (empty($data['warehouse_id'])) {

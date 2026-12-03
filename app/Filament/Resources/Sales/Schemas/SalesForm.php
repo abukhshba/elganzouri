@@ -6,6 +6,7 @@ use App\Models\Cashbox;
 use App\Models\Item;
 
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -47,6 +48,19 @@ class SalesForm
                             ->visible(fn ($get): bool => (bool) $get('is_new_customer'))
                             ->required(fn ($get): bool => (bool) $get('is_new_customer'))
                             ->maxLength(30),
+
+                        Checkbox::make('is_historical')
+                            ->label(__('erp.fields.historical_invoice'))
+                            ->helperText(__('erp.fields.historical_invoice_help'))
+                            ->default(false)
+                            ->live()
+                            ->visible(fn (string $operation): bool => $operation === 'create' && config('erp.historical_invoices')),
+
+                        DatePicker::make('issue_date')
+                            ->label(__('erp.fields.issue_date'))
+                            ->maxDate(now())
+                            ->visible(fn ($get, string $operation): bool => $operation === 'create' && (bool) $get('is_historical'))
+                            ->required(fn ($get): bool => (bool) $get('is_historical')),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

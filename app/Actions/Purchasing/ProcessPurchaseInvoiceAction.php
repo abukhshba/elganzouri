@@ -54,6 +54,11 @@ class ProcessPurchaseInvoiceAction
                     'line_total' => round((float) $purchaseItem->quantity * (float) $purchaseItem->unit_price, 4),
                 ]);
 
+                // Historical invoices (old paper invoices) are already part of the counted opening stock
+                if ($purchase->is_historical) {
+                    continue;
+                }
+
                 // Post Inventory Transaction IN
                 $this->inventoryPostingService->post(
                     itemId: $purchaseItem->item_id,

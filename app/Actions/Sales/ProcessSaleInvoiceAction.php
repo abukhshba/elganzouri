@@ -7,6 +7,7 @@ use App\Enums\InventoryTransactionType;
 use App\Enums\SaleStatus;
 use App\Exceptions\CreditLimitExceededException;
 use App\Models\Cashbox;
+use App\Models\ItemInventory;
 use App\Models\Sale;
 use App\Services\InventoryPostingService;
 use App\Services\TreasuryService;
@@ -57,19 +58,27 @@ class ProcessSaleInvoiceAction
                     (float) $saleItem->quantity
                 );
 
-                // Post Inventory Transaction OUT (returns transaction with captured WAC)
-                $txOut = $this->inventoryPostingService->post(
-                    itemId: $saleItem->item_id,
-                    warehouseId: $sale->warehouse_id,
-                    type: InventoryTransactionType::OUT,
-                    quantityBase: $baseQuantity,
-                    unitCostBase: 0.0, // Outflow consumes at current WAC
-                    referenceModel: $sale,
-                    userId: $userId,
-                    notes: "Sales Invoice #{$sale->invoice_number}"
-                );
+                if ($sale->is_historical) {
+                    // Old paper invoice: stock is already reflected in the counted opening balance,
+                    // so post nothing and estimate profit with the current average cost.
+                    $capturedWac = (float) (ItemInventory::where('item_id', $saleItem->item_id)
+                        ->where('warehouse_id', $sale->warehouse_id)
+                        ->value('average_cost') ?? 0.0);
+                } else {
+                    // Post Inventory Transaction OUT (returns transaction with captured WAC)
+                    $txOut = $this->inventoryPostingService->post(
+                        itemId: $saleItem->item_id,
+                        warehouseId: $sale->warehouse_id,
+                        type: InventoryTransactionType::OUT,
+                        quantityBase: $baseQuantity,
+                        unitCostBase: 0.0, // Outflow consumes at current WAC
+                        referenceModel: $sale,
+                        userId: $userId,
+                        notes: "Sales Invoice #{$sale->invoice_number}"
+                    );
 
-                $capturedWac = (float) $txOut->unit_cost; // Captured WAC per base unit at time of sale
+                    $capturedWac = (float) $txOut->unit_cost; // Captured WAC per base unit at time of sale
+                }
                 $lineTotal = round((float) $saleItem->quantity * (float) $saleItem->unit_price, 4);
                 $lineCogs = round($baseQuantity * $capturedWac, 4);
                 $lineProfit = round($lineTotal - $lineCogs, 4);

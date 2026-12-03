@@ -69,6 +69,12 @@ class PurchaseForm
                             ->required(),
                         DatePicker::make('due_date')
                             ->label(__('erp.fields.due_date')),
+                        Checkbox::make('is_historical')
+                            ->label(__('erp.fields.historical_invoice'))
+                            ->helperText(__('erp.fields.historical_invoice_help'))
+                            ->default(false)
+                            ->visible(fn (string $operation): bool => $operation === 'create' && config('erp.historical_invoices'))
+                            ->columnSpanFull(),
                     ])
                     ->columns(3)
                     ->columnSpanFull(),

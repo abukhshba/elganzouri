@@ -23,6 +23,7 @@ class Sale extends Model
 
     protected $casts = [
         'status' => SaleStatus::class,
+        'is_historical' => 'boolean',
         'payment_status' => PaymentStatus::class,
         'total_amount' => DecimalCast::class,
         'tax_amount' => DecimalCast::class,

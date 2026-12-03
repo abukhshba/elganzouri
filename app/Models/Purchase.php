@@ -22,6 +22,7 @@ class Purchase extends Model
 
     protected $casts = [
         'status' => PurchaseStatus::class,
+        'is_historical' => 'boolean',
         'payment_status' => PaymentStatus::class,
         'total_amount' => DecimalCast::class,
         'tax_amount' => DecimalCast::class,

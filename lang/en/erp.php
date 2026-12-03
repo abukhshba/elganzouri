@@ -52,6 +52,8 @@ return [
     ],
 
     'fields' => [
+        'historical_invoice' => 'Historical invoice (does not affect stock)',
+        'historical_invoice_help' => 'For old invoices from before using the system: payments and balances are recorded, stock is not changed.',
         'name' => 'Name',
         'code' => 'Code',
         'sku' => 'SKU',
